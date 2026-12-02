@@ -73,3 +73,14 @@ print(json.dumps({
   assert.ok(r.widths[4] >= 'Promedio parcial'.length);
   assert.equal(r.freeze, 'A2');
 });
+
+test('números de Excel con ruido binario se leen como Excel los muestra', () => {
+  const { excelNumber } = require('../js/importar.js');
+  assert.equal(excelNumber('8.8000000000000007'), '8.8');
+  assert.equal(excelNumber('8.1999999999999993'), '8.2');
+  assert.equal(excelNumber('9.4999999999999982'), '9.5');
+  assert.equal(excelNumber('7.75'), '7.75');
+  assert.equal(excelNumber('427526660'), '427526660');
+  assert.equal(excelNumber('10'), '10');
+  assert.equal(excelNumber('abc'), 'abc');
+});

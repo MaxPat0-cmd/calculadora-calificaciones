@@ -173,6 +173,7 @@
         if (type === 's') value = v ? shared[Number(v[1])] || '' : '';
         else if (type === 'inlineStr') value = textOf(inner);
         else if (type === 'b') value = v ? (v[1] === '1' ? 'VERDADERO' : 'FALSO') : '';
+        else if (!type || type === 'n') value = v ? excelNumber(decodeXml(v[1])) : '';
         else value = v ? decodeXml(v[1]) : '';
         cells[c] = value;
       }
@@ -183,7 +184,20 @@
     return rows;
   }
 
-  var api = { readZip: readZip, readXlsx: readXlsx };
+  /**
+   * Excel guarda los números en binario: 8.8 puede llegar como 8.8000000000000007 y 8.2
+   * como 8.1999999999999993. Se dejan como Excel los muestra (15 cifras significativas).
+   */
+  function excelNumber(text) {
+    var t = String(text).trim();
+    if (!/^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t)) return text;
+    var n = Number(t);
+    if (!isFinite(n)) return text;
+    var s = String(Number(n.toPrecision(15)));
+    return /e/i.test(s) ? text : s;
+  }
+
+  var api = { readZip: readZip, readXlsx: readXlsx, excelNumber: excelNumber };
   root.Importar = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
